@@ -1,0 +1,19 @@
+{
+  "name": "ai-minecraft-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test",
+    "cloudflare:dev": "wrangler dev",
+    "cloudflare:deploy": "wrangler deploy",
+    "analytics": "wrangler d1 execute ai-minecraft-test --remote --command \"SELECT (SELECT COALESCE(SUM(visits), 0) FROM visit_counts) AS total_visits, (SELECT COALESCE(SUM(CASE WHEN source = 'youtube' THEN visits ELSE 0 END), 0) FROM visit_counts) AS youtube_visits, (SELECT month FROM energy_metrics ORDER BY month DESC LIMIT 1) AS energy_month, (SELECT reported_kwh FROM energy_metrics ORDER BY month DESC LIMIT 1) AS recorded_kwh, (SELECT received_energy_events FROM energy_metrics ORDER BY month DESC LIMIT 1) AS energy_events, (SELECT connection_state FROM energy_metrics ORDER BY month DESC LIMIT 1) AS energy_connection, (SELECT updated_at FROM energy_metrics ORDER BY month DESC LIMIT 1) AS energy_updated_at, 'partial_tracking' AS energy_coverage, (SELECT video_id FROM live_broadcast WHERE id = 1) AS live_video_id, (SELECT lifecycle_status FROM live_broadcast WHERE id = 1) AS live_status\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

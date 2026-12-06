@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a15">
+  <meta name="description" content="Help bring a locally powered AI Minecraft world to life.">
+  <title>AI Minecraft World — Build the brain</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="AI Minecraft World home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>AI MINECRAFT <strong>WORLD</strong></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#mission">The mission</a>
+        <a href="#how">How it works</a>
+        <a class="nav-cta" href="#support">Back the build <span>↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="headline">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span> A COMMUNITY-POWERED EXPERIMENT</div>
+          <h1 id="headline">A world that<br><em>thinks for itself.</em></h1>
+          <p>What happens when AI characters get a world of their own? Help us build the local AI machine that brings this experiment to life.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#support">Back the build <span>↗</span></a>
+            <a class="button button-text" href="#mission">Explore the mission <span>↓</span></a>
+          </div>
+          <div class="hero-note"><span class="tiny-square"></span> OPEN SOURCE <span class="note-divider"></span> BUILT IN PUBLIC</div>
+        </div>
+        <div class="world-art" role="img" aria-label="Illustration of a small block world with trees, mountains and a glowing AI core">
+          <div class="art-label"><span>THE WORLD</span><strong>ALWAYS EVOLVING</strong></div>
+          <div class="sun"></div><div class="star star-one">✦</div><div class="star star-two">✦</div>
+          <div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+          <div class="mountain mountain-back"></div><div class="mountain mountain-front"></div>
+          <div class="land land-back"></div><div class="land land-front"></div>
+          <div class="tree tree-one"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+          <div class="tree tree-two"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+          <div class="character"><span class="character-head"></span><span class="character-body"></span><span class="character-leg left"></span><span class="character-leg right"></span></div>
+          <div class="core"><span>✦</span></div>
+          <div class="art-caption"><span class="status-dot"></span> THE NEXT CHAPTER STARTS HERE</div>
+        </div>
+      </section>
+
+      <section class="campaign" id="support" aria-labelledby="goal-title">
+        <div class="campaign-main">
+          <div class="section-kicker"><span>01</span> THE FIRST MILESTONE</div>
+          <div class="campaign-heading">
+            <div><h2 id="goal-title">Let’s build the brain.</h2><p>Our first goal: a dedicated local AI machine.</p></div>
+            <span class="goal-badge"><span>✦</span> THE HARDWARE FUND</span>
+          </div>
+          <div class="fund-stats">
+            <div><span class="stat-label" id="raised-label">AMOUNT RAISED</span><strong id="raised">—</strong></div>
+            <div class="target-stat"><span class="stat-label">CAMPAIGN TARGET</span><strong id="target">$8,000</strong></div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Campaign progress" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="progress-fill"></div></div>
+          <div class="progress-caption"><span id="percent">Payments not yet available</span><span id="exchange-rate">Loading exchange rate</span></div>
+          <div class="hardware-card">
+            <div class="hardware-icon" aria-hidden="true"><span>✳</span></div>
+            <div><span class="card-label">WHAT WE’RE BUILDING TOWARD</span><h3>NVIDIA DGX Spark</h3><p>A dedicated machine for running our AI experiments locally.</p></div>
+            <span class="hardware-arrow" aria-hidden="true">↗</span>
+          </div>
+          <p class="fineprint">USD estimates are based on a daily exchange rate and may change. The target is not a hardware price quote.</p>
+        </div>
+        <aside class="support-panel" aria-label="Support">
+          <div class="panel-topline"><span>SUPPORT THE EXPERIMENT</span><span class="panel-symbol">✳</span></div>
+          <h3>Be part of<br>what happens next.</h3>
+          <p id="credit-description">Future task credits are planned at ₹100 each. USD prices are estimates.</p>
+          <label for="credits">NUMBER OF CREDITS <span id="credit-price">Loading USD estimate</span></label>
+          <div class="quantity">
+            <button type="button" id="minus" aria-label="Remove one credit">−</button>
+            <input id="credits" type="number" min="1" max="100" value="1" inputmode="numeric">
+            <button type="button" id="plus" aria-label="Add one credit">+</button>
+          </div>
+          <div class="total-line"><span id="amount-label">Estimated support</span><strong id="amount">—</strong></div>
+          <p class="payment-currency" id="payment-currency">Payments are not enabled yet.</p>
+          <div class="code-panel" id="code-panel" hidden>
+            <p><strong>Save this private code before checkout.</strong> It will not be emailed, cannot be recovered if lost, and must never be posted in YouTube chat.</p>
+            <code id="new-code"></code>
+            <label class="save-code"><input type="checkbox" id="saved-code"> I have saved my private code</label>
+            <button type="button" class="cancel-code" id="cancel-code">Cancel and discard code</button>
+          </div>
+          <button type="button" class="button checkout-button" id="checkout" disabled>Payments unavailable <span>↗</span></button>
+          <div id="message" class="message" role="status" aria-live="polite"></div>
+          <div class="test-notice"><span>◈</span><p><strong id="notice-title">PAYMENTS NOT YET AVAILABLE</strong><br><span id="notice-detail">We are not accepting payments yet. Credits and YouTube task submissions are not available.</span></p></div>
+          <form id="credit-lookup" class="credit-lookup" hidden>
+            <label for="private-code">CHECK TEST CREDITS</label>
+            <input id="private-code" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your private code" required>
+            <button type="submit">Check credits</button>
+            <div id="credit-result" class="message" role="status" aria-live="polite"></div>
+          </form>
+        </aside>
+      </section>
+
+      <section class="mission-section" id="mission">
+        <div class="mission-heading"><div><div class="section-kicker"><span>02</span> THE BIG PICTURE</div><h2>Small blocks.<br><em>Big questions.</em></h2></div><p>We’re exploring what happens when AI gets time, memory, and a world to learn in. The goal is to make the experiment more independent, observable, and open.</p></div>
+        <div class="principles" id="how">
+          <article><span class="principle-icon">▦</span><span class="principle-number">01 / LOCAL FIRST</span><h3>Build the brain</h3><p>Work toward dedicated hardware for running AI locally.</p></article>
+          <article><span class="principle-icon">◈</span><span class="principle-number">02 / OPEN EXPERIMENT</span><h3>Watch it unfold</h3><p>Share the experiments, the progress, and what we learn along the way.</p></article>
+          <article><span class="principle-icon">✳</span><span class="principle-number">03 / COMMUNITY POWERED</span><h3>Shape the story</h3><p>In a future phase, supporters can submit tasks for the characters to explore.</p></article>
+        </div>
+      </section>
+    </main>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>AI MINECRAFT <strong>WORLD</strong></span></a><p>An independent, open-source experiment. Not affiliated with Mojang or NVIDIA.</p><a href="https://github.com/ninja-minecraft/ai-minecraft-world" target="_blank" rel="noopener noreferrer">THE PROJECT ↗</a></footer>
+  </div>
+</body>
+</html>

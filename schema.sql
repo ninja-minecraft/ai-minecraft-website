@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY, amount INTEGER NOT NULL, credits INTEGER NOT NULL,
+  payment_id TEXT UNIQUE, captured INTEGER NOT NULL DEFAULT 0
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS refunds (
+  id TEXT PRIMARY KEY, payment_id TEXT NOT NULL, amount INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS refunds_payment_id ON refunds (payment_id);
+
+CREATE TABLE IF NOT EXISTS credit_codes (
+  code_hash TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE REFERENCES orders(id)
+) STRICT;

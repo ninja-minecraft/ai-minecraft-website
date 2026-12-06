@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ai-minecraft-website",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "CAMPAIGN_STATE": "launch"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "ratelimits": [
+    {
+      "name": "VISIT_LIMITER",
+      "namespace_id": "170002",
+      "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "CHECKOUT_LIMITER",
+      "namespace_id": "170001",
+      "simple": { "limit": 60, "period": 60 }
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-minecraft-test",
+      "database_id": "b5a64036-f9cd-4c8f-b1b8-f7a78877e696"
+    }
+  ]
+}
