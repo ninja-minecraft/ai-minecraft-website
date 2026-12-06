@@ -56,3 +56,16 @@ test("public launch shows no test totals and blocks payment endpoints", async ()
   }), env);
   assert.equal(payment.status, 503);
 });
+
+test("Worker exposes the privacy policy as a public static page", async () => {
+  let requestedPath;
+  const env = {
+    ASSETS: { fetch: async (request) => {
+      requestedPath = new URL(request.url).pathname;
+      return new Response("privacy policy");
+    } },
+  };
+  const response = await worker.fetch(new Request("https://site.test/privacy"), env);
+  assert.equal(await response.text(), "privacy policy");
+  assert.equal(requestedPath, "/privacy.html");
+});

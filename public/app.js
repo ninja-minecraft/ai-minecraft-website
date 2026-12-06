@@ -15,6 +15,57 @@ let creditPricePaise = null;
 let pendingCode = null;
 let checkoutInProgress = false;
 let campaignMode = "launch";
+const accountButton = $("#account-button");
+const adminLink = $("#admin-link");
+let account = null;
+
+$("#contact-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = $("#contact-status");
+  const submit = form.querySelector("button[type='submit']");
+  submit.disabled = true;
+  status.textContent = "Sending…";
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    const result = response.status === 204 ? {} : await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not send the message.");
+    form.reset();
+    status.textContent = "Message sent privately to the project dashboard.";
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add("error");
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+function renderAccount() {
+  if (!accountButton) return;
+  accountButton.hidden = false;
+  accountButton.textContent = account ? `${account.displayName} · Sign out` : "Sign in with Google";
+  accountButton.dataset.state = account ? "signed-in" : "signed-out";
+  accountButton.setAttribute("aria-label", account
+    ? `Signed in as ${account.displayName}. Sign out`
+    : "Sign in with Google");
+}
+
+async function refreshAccount() {
+  try {
+    const data = await request("/api/auth/me");
+    account = data.authenticated ? data.user : null;
+    accountButton.hidden = !data.signInAvailable && !account;
+    adminLink.hidden = !data.isAdmin;
+  } catch (error) {
+    console.warn("Google sign-in is unavailable:", error.message);
+    account = null;
+  }
+  renderAccount();
+}
 
 function showMessage(text, error = false) {
   message.textContent = text;
@@ -43,7 +94,7 @@ function renderAmount() {
     : "USD estimate unavailable";
   button.disabled = !available || !valid || creditPricePaise === null || checkoutInProgress
     || (pendingCode !== null && !$("#saved-code").checked);
-  button.innerHTML = !available ? `${campaignMode === "launch" ? "Payments unavailable" : "Test checkout unavailable"} <span>↗</span>`
+  button.innerHTML = !available ? `${campaignMode === "launch" ? "Razorpay unavailable" : "Test checkout unavailable"} <span>↗</span>`
     : pendingCode ? "Continue to test checkout <span>↗</span>" : "Create private code <span>↗</span>";
   return valid;
 }
@@ -61,11 +112,11 @@ function renderGoal(goal) {
   $("#credit-description").textContent = campaignMode === "test"
     ? "Choose how many future task credits to preview. Each test credit costs ₹100; USD prices are estimates."
     : "Future task credits are planned at ₹100 each. USD prices are estimates.";
-  $("#amount-label").textContent = campaignMode === "test" ? "Estimated test payment" : "Estimated support";
-  $("#notice-title").textContent = campaignMode === "test" ? "TEST MODE ONLY" : "PAYMENTS NOT YET AVAILABLE";
+  $("#amount-label").textContent = campaignMode === "test" ? "Estimated test amount" : "Estimated amount";
+  $("#notice-title").textContent = campaignMode === "test" ? "TEST MODE ONLY" : "PAYPAL CONTRIBUTIONS AVAILABLE";
   $("#notice-detail").textContent = campaignMode === "test"
     ? "No real money or usable credits. YouTube linking and task redemption are not available yet."
-    : "We are not accepting payments yet. Credits and YouTube task submissions are not available.";
+    : "You can contribute through PayPal. Razorpay credits and YouTube task submissions are not available yet.";
   $("#credit-lookup").hidden = campaignMode !== "test";
   if (rate && campaignMode === "test") {
     const raised = paiseToUsd(goal.raisedPaise, rate.rate);
@@ -105,6 +156,21 @@ function loadCheckout() {
 $("#minus").addEventListener("click", () => { credits.value = Math.max(1, (Number(credits.value) || 1) - 1); renderAmount(); });
 $("#plus").addEventListener("click", () => { credits.value = Math.min(100, (Number(credits.value) || 0) + 1); renderAmount(); });
 credits.addEventListener("input", renderAmount);
+accountButton?.addEventListener("click", async () => {
+  if (account) {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      account = null;
+      adminLink.hidden = true;
+      renderAccount();
+      showMessage("Signed out of your account.");
+    } catch {
+      showMessage("Could not sign out. Please try again.", true);
+    }
+    return;
+  }
+  window.location.assign("/api/auth/google");
+});
 $("#saved-code").addEventListener("change", renderAmount);
 $("#cancel-code").addEventListener("click", () => {
   pendingCode = null;
@@ -157,7 +223,7 @@ button.addEventListener("click", async () => {
     await loadCheckout();
     const checkout = new window.Razorpay({
       key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId,
-      name: "AI Minecraft World", description: "Test supporter credits — no real purchase",
+      name: "AI Minecraft World", description: "Test participation credits — no real purchase",
       theme: { color: "#b6ed87" },
       handler: async (result) => {
         showMessage("Checking the test payment…");
@@ -198,6 +264,7 @@ Promise.all([
     console.error("Could not load exchange rate:", error);
     return null;
   }),
+  refreshAccount(),
 ]).then(([goal, exchangeRate]) => {
   rate = exchangeRate;
   renderGoal(goal);

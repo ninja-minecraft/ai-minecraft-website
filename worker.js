@@ -2,10 +2,20 @@ import { createApi, CREDIT_PRICE, GOAL_USD_CENTS } from "./api.js";
 import { recordVisit } from "./visits.js";
 import { recordEnergy } from "./energy.js";
 import { redirectToLive, updateLiveBroadcast } from "./live.js";
+import { submitContact } from "./contact.js";
+import {
+  finishGoogleLogin, getAdminAnalytics, getCurrentUser, logout, markContactReviewed, startGoogleLogin,
+} from "./auth.js";
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === "/admin" || pathname === "/admin/") {
+      return env.ASSETS.fetch(new Request(new URL("/admin.html", request.url), request));
+    }
+    if (pathname === "/privacy") {
+      return env.ASSETS.fetch(new Request(new URL("/privacy.html", request.url), request));
+    }
     if (pathname === "/live") {
       try {
         return await redirectToLive(request, env.DB);
@@ -35,6 +45,23 @@ export default {
       if (pathname === "/api/private/live") {
         return await updateLiveBroadcast(request, env.DB, env.YOUTUBE_LIVE_PUBLISH_TOKEN);
       }
+      if (pathname === "/api/contact") {
+        return await submitContact(request, env.DB, env.CONTACT_LIMITER);
+      }
+      const authConfig = {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        redirectUri: env.GOOGLE_REDIRECT_URI,
+      };
+      if (pathname === "/api/auth/google") return await startGoogleLogin(request, authConfig);
+      if (pathname === "/api/auth/google/callback") return await finishGoogleLogin(request, env.DB, authConfig);
+      if (pathname === "/api/auth/me") return await getCurrentUser(
+        request, env.DB, Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REDIRECT_URI),
+        env.ADMIN_EMAILS,
+      );
+      if (pathname === "/api/auth/logout") return await logout(request, env.DB);
+      if (pathname === "/api/admin/analytics") return await getAdminAnalytics(request, env.DB, env.ADMIN_EMAILS);
+      if (pathname === "/api/admin/contact-reviewed") return await markContactReviewed(request, env.DB, env.ADMIN_EMAILS);
       if (env.CAMPAIGN_STATE === "launch") {
         if (request.method === "GET" && pathname === "/api/goal") {
           return Response.json({

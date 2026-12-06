@@ -18,8 +18,11 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#mission">The mission</a>
+        <a href="#contact">Contact</a>
         <a href="#how">How it works</a>
-        <a class="nav-cta" href="#support">Back the build <span>↗</span></a>
+        <button type="button" class="account-button" id="account-button" hidden>Sign in with Google</button>
+        <a class="admin-nav-link" href="/admin" id="admin-link" hidden>Admin analytics ↗</a>
+        <a class="nav-cta" href="#support">Join the project <span>↗</span></a>
       </nav>
     </header>
 
@@ -30,7 +33,7 @@
           <h1 id="headline">A world that<br><em>thinks for itself.</em></h1>
           <p>What happens when AI characters get a world of their own? Help us build the local AI machine that brings this experiment to life.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#support">Back the build <span>↗</span></a>
+            <a class="button button-primary" href="#support">Join the project <span>↗</span></a>
             <a class="button button-text" href="#mission">Explore the mission <span>↓</span></a>
           </div>
           <div class="hero-note"><span class="tiny-square"></span> OPEN SOURCE <span class="note-divider"></span> BUILT IN PUBLIC</div>
@@ -54,7 +57,7 @@
           <div class="section-kicker"><span>01</span> THE FIRST MILESTONE</div>
           <div class="campaign-heading">
             <div><h2 id="goal-title">Let’s build the brain.</h2><p>Our first goal: a dedicated local AI machine.</p></div>
-            <span class="goal-badge"><span>✦</span> THE HARDWARE FUND</span>
+            <span class="goal-badge"><span>✦</span> THE HARDWARE MILESTONE</span>
           </div>
           <div class="fund-stats">
             <div><span class="stat-label" id="raised-label">AMOUNT RAISED</span><strong id="raised">—</strong></div>
@@ -69,8 +72,8 @@
           </div>
           <p class="fineprint">USD estimates are based on a daily exchange rate and may change. The target is not a hardware price quote.</p>
         </div>
-        <aside class="support-panel" aria-label="Support">
-          <div class="panel-topline"><span>SUPPORT THE EXPERIMENT</span><span class="panel-symbol">✳</span></div>
+        <aside class="support-panel" aria-label="Participation">
+          <div class="panel-topline"><span>JOIN THE EXPERIMENT</span><span class="panel-symbol">✳</span></div>
           <h3>Be part of<br>what happens next.</h3>
           <p id="credit-description">Future task credits are planned at ₹100 each. USD prices are estimates.</p>
           <label for="credits">NUMBER OF CREDITS <span id="credit-price">Loading USD estimate</span></label>
@@ -79,7 +82,7 @@
             <input id="credits" type="number" min="1" max="100" value="1" inputmode="numeric">
             <button type="button" id="plus" aria-label="Add one credit">+</button>
           </div>
-          <div class="total-line"><span id="amount-label">Estimated support</span><strong id="amount">—</strong></div>
+          <div class="total-line"><span id="amount-label">Estimated amount</span><strong id="amount">—</strong></div>
           <p class="payment-currency" id="payment-currency">Payments are not enabled yet.</p>
           <div class="code-panel" id="code-panel" hidden>
             <p><strong>Save this private code before checkout.</strong> It will not be emailed, cannot be recovered if lost, and must never be posted in YouTube chat.</p>
@@ -87,9 +90,11 @@
             <label class="save-code"><input type="checkbox" id="saved-code"> I have saved my private code</label>
             <button type="button" class="cancel-code" id="cancel-code">Cancel and discard code</button>
           </div>
-          <button type="button" class="button checkout-button" id="checkout" disabled>Payments unavailable <span>↗</span></button>
+          <a class="button paypal-button" href="https://paypal.me/lakshmanmallidi" target="_blank" rel="noopener noreferrer">Contribute with PayPal <span>↗</span></a>
+          <p class="paypal-note">External contribution. PayPal handles payment and receipt. Contributions do not issue campaign credits yet.</p>
+          <button type="button" class="button checkout-button" id="checkout" disabled>Razorpay unavailable <span>↗</span></button>
           <div id="message" class="message" role="status" aria-live="polite"></div>
-          <div class="test-notice"><span>◈</span><p><strong id="notice-title">PAYMENTS NOT YET AVAILABLE</strong><br><span id="notice-detail">We are not accepting payments yet. Credits and YouTube task submissions are not available.</span></p></div>
+          <div class="test-notice"><span>◈</span><p><strong id="notice-title">PAYPAL CONTRIBUTIONS AVAILABLE</strong><br><span id="notice-detail">You can contribute through PayPal. Razorpay credits and YouTube task submissions are not available yet.</span></p></div>
           <form id="credit-lookup" class="credit-lookup" hidden>
             <label for="private-code">CHECK TEST CREDITS</label>
             <input id="private-code" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your private code" required>
@@ -104,11 +109,29 @@
         <div class="principles" id="how">
           <article><span class="principle-icon">▦</span><span class="principle-number">01 / LOCAL FIRST</span><h3>Build the brain</h3><p>Work toward dedicated hardware for running AI locally.</p></article>
           <article><span class="principle-icon">◈</span><span class="principle-number">02 / OPEN EXPERIMENT</span><h3>Watch it unfold</h3><p>Share the experiments, the progress, and what we learn along the way.</p></article>
-          <article><span class="principle-icon">✳</span><span class="principle-number">03 / COMMUNITY POWERED</span><h3>Shape the story</h3><p>In a future phase, supporters can submit tasks for the characters to explore.</p></article>
+          <article><span class="principle-icon">✳</span><span class="principle-number">03 / COMMUNITY POWERED</span><h3>Shape the story</h3><p>In a future phase, community members can submit tasks for the characters to explore.</p></article>
+        </div>
+      </section>
+
+      <section class="contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="section-kicker"><span>03</span> CONTACT</div>
+        <div class="contact-layout">
+          <div><h2 id="contact-title">Send a message.</h2><p>Questions, feedback, collaboration ideas, or something you noticed in the stream? Messages go privately to the project dashboard.</p></div>
+          <form id="contact-form">
+            <div class="contact-row">
+              <label>Name<input name="name" maxlength="100" autocomplete="name" required></label>
+              <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+            </div>
+            <label>Subject<input name="subject" maxlength="160" required></label>
+            <label>Message<textarea name="message" maxlength="5000" rows="6" required></textarea></label>
+            <label class="contact-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <button type="submit">Send message <span>↗</span></button>
+            <div id="contact-status" class="message" role="status" aria-live="polite"></div>
+          </form>
         </div>
       </section>
     </main>
-    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>AI MINECRAFT <strong>WORLD</strong></span></a><p>An independent, open-source experiment. Not affiliated with Mojang or NVIDIA.</p><a href="https://github.com/ninja-minecraft/ai-minecraft-world" target="_blank" rel="noopener noreferrer">THE PROJECT ↗</a></footer>
+    <footer><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>AI MINECRAFT <strong>WORLD</strong></span></a><p>An independent, open-source experiment. Not affiliated with Mojang or NVIDIA. <a href="/privacy">Privacy</a></p><a href="https://github.com/ninja-minecraft/ai-minecraft-world" target="_blank" rel="noopener noreferrer">THE PROJECT ↗</a></footer>
   </div>
 </body>
 </html>

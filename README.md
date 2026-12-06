@@ -26,6 +26,12 @@ npm start
 Open http://127.0.0.1:3000. The goal loads without payment credentials;
 checkout remains disabled and explains why.
 
+Until Razorpay is approved, the campaign offers an external PayPal.Me
+contribution link. PayPal handles payment and receipts directly; this path does not issue
+credits, update the campaign total automatically, or expose a backend payment
+credential. Keep the PayPal link public and never place an account secret in
+frontend code.
+
 ## Razorpay test checkout
 
 1. Copy `.env.example` to `.env`. Enter a Razorpay **test-mode** key ID, key
@@ -186,6 +192,68 @@ npm run cloudflare:deploy
 The stable viewer URL is:
 
 https://ai-minecraft-website.guardian-ninja-minecraft.workers.dev/live
+
+## Google account sign-in
+
+Google sign-in is server-side OAuth using `openid email profile`. It stores only
+the Google subject identifier, email, display name, optional profile-image URL,
+and a hashed session token in D1. It never stores a Google password, access
+token, refresh token, stream key, or client secret in D1. Sessions use an
+HTTP-only, SameSite=Lax cookie with Secure enabled on HTTPS; tokens expire after
+30 days.
+
+Create a **Web application** OAuth client in the existing Google Cloud project.
+Add this authorized redirect URI:
+
+`https://ai-minecraft-website.guardian-ninja-minecraft.workers.dev/api/auth/google/callback`
+
+Configure deployment secrets and initialize auth storage:
+
+```sh
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npx wrangler secret put ADMIN_EMAILS
+npx wrangler d1 execute ai-minecraft-test --remote --file=./auth.sql
+npm run cloudflare:deploy
+```
+
+`GOOGLE_REDIRECT_URI` is already set in `wrangler.jsonc`; keep it exactly equal
+to the Web OAuth client redirect URI. `ADMIN_EMAILS` is a comma-separated
+lower/upper-case-insensitive allowlist of Google emails. Users outside this
+list can sign in, but cannot access `/api/admin/analytics` or private totals.
+No analytics total is exposed publicly.
+
+The `/api/auth/me` endpoint reports only basic account identity, while
+`/api/auth/logout` revokes the current server session. Future voting and
+checkout linking should use the signed-in Google subject—not email as a foreign
+key—so email address changes do not duplicate an account. Existing private
+credit codes remain independent until a deliberate, audited claim flow is
+implemented.
+
+The consent-screen URLs are:
+
+- Application home page:
+  `https://ai-minecraft-website.guardian-ninja-minecraft.workers.dev/`
+- Privacy policy:
+  `https://ai-minecraft-website.guardian-ninja-minecraft.workers.dev/privacy`
+
+Register the exact domain `ai-minecraft-website.guardian-ninja-minecraft.workers.dev`
+under the Google Auth Platform **Branding → Authorized domains**. Google does
+not accept a path in that domain field.
+
+For local testing, create a Google Web client with
+`http://127.0.0.1:3000/api/auth/google/callback`, put the three Google values
+in ignored `.env`, initialize `auth.sql` in local D1/SQLite, and keep the
+campaign in test mode. Do not commit downloaded client JSON or secret values.
+
+## Private contact inbox
+
+The public `/api/contact` endpoint accepts a validated name, email, subject,
+and message, with a honeypot and a five-submission-per-minute Cloudflare rate
+limit. Messages are stored in D1 and are never emailed or publicly exposed.
+An allowlisted Google admin sees the newest 25 in `/admin` and can mark each
+reviewed. Initialize the table with `npx wrangler d1 execute ai-minecraft-test
+--remote --file=./contact.sql` before deploying.
 
 ## Limitations
 

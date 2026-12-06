@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a15">
+  <title>Private analytics — AI Minecraft World</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>AI MINECRAFT <strong>WORLD</strong></span></a>
+      <a class="admin-back" href="/">Back to website ↗</a>
+    </header>
+    <section class="admin-heading">
+      <div class="section-kicker"><span>PRIVATE</span> ADMIN ANALYTICS</div>
+      <h1>Experiment dashboard.</h1>
+      <p id="admin-status" role="status">Checking your account…</p>
+    </section>
+    <section class="admin-metrics" id="admin-metrics" hidden>
+      <article><span>Total visits</span><strong id="metric-visits">—</strong><small>All recorded page loads</small></article>
+      <article><span>YouTube visits</span><strong id="metric-youtube">—</strong><small>Tagged or referred by YouTube</small></article>
+      <article><span>Recorded energy</span><strong id="metric-energy">—</strong><small id="metric-energy-note">Partial tracking</small></article>
+      <article><span>Live broadcast</span><strong id="metric-live">—</strong><small id="metric-live-note">Current stable redirect</small></article>
+      <article><span>Signed-in accounts</span><strong id="metric-users">—</strong><small>Google account records</small></article>
+      <article class="admin-account"><span>Signed in as</span><strong id="metric-admin">—</strong><button type="button" id="admin-logout">Sign out</button></article>
+    </section>
+    <section class="admin-inbox" id="admin-inbox" hidden>
+      <div class="admin-inbox-heading"><div><div class="section-kicker"><span id="inbox-count">0</span> PRIVATE MESSAGES</div><h2>Contact inbox.</h2></div></div>
+      <div id="contact-messages"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -8,6 +8,10 @@ import { createApi } from "./api.js";
 import { recordVisit } from "./visits.js";
 import { recordEnergy } from "./energy.js";
 import { redirectToLive, updateLiveBroadcast } from "./live.js";
+import { submitContact } from "./contact.js";
+import {
+  finishGoogleLogin, getAdminAnalytics, getCurrentUser, logout, markContactReviewed, startGoogleLogin,
+} from "./auth.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,12 +22,15 @@ export function createApp({ databasePath, keyId = "", keySecret = "", webhookSec
   sqlite.exec(readFileSync(path.join(ROOT, "visits.sql"), "utf8"));
   sqlite.exec(readFileSync(path.join(ROOT, "energy.sql"), "utf8"));
   sqlite.exec(readFileSync(path.join(ROOT, "live.sql"), "utf8"));
+  sqlite.exec(readFileSync(path.join(ROOT, "auth.sql"), "utf8"));
+  sqlite.exec(readFileSync(path.join(ROOT, "contact.sql"), "utf8"));
   const db = {
     prepare(sql) {
       const statement = sqlite.prepare(sql);
       function bind(...params) {
         return {
           first: async () => statement.get(...params) ?? null,
+          all: async () => ({ results: statement.all(...params) }),
           run: () => ({ meta: { changes: Number(statement.run(...params).changes) } }),
         };
       }
@@ -65,7 +72,28 @@ export function createApp({ databasePath, keyId = "", keySecret = "", webhookSec
           ...(req.method === "GET" || req.method === "HEAD"
             ? {} : { body: Readable.toWeb(req), duplex: "half" }),
         });
+        const authConfig = {
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          redirectUri: process.env.GOOGLE_REDIRECT_URI,
+        };
         const response = url.pathname === "/api/visits" ? await recordVisit(request, db)
+          : url.pathname === "/api/auth/google"
+            ? await startGoogleLogin(request, authConfig)
+          : url.pathname === "/api/auth/google/callback"
+            ? await finishGoogleLogin(request, db, authConfig)
+          : url.pathname === "/api/auth/me"
+            ? await getCurrentUser(request, db, Boolean(
+              process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GOOGLE_REDIRECT_URI,
+            ), process.env.ADMIN_EMAILS)
+          : url.pathname === "/api/auth/logout"
+            ? await logout(request, db)
+          : url.pathname === "/api/admin/analytics"
+            ? await getAdminAnalytics(request, db, process.env.ADMIN_EMAILS)
+          : url.pathname === "/api/admin/contact-reviewed"
+            ? await markContactReviewed(request, db, process.env.ADMIN_EMAILS)
+          : url.pathname === "/api/contact"
+            ? await submitContact(request, db)
           : url.pathname === "/api/private/energy"
             ? await recordEnergy(request, db, process.env.ENERGY_ANALYTICS_TOKEN)
             : url.pathname === "/api/private/live"
@@ -77,8 +105,14 @@ export function createApp({ databasePath, keyId = "", keySecret = "", webhookSec
       }
       const assets = {
         "/": ["index.html", "text/html; charset=utf-8"],
+        "/admin": ["admin.html", "text/html; charset=utf-8"],
+        "/admin/": ["admin.html", "text/html; charset=utf-8"],
+        "/admin.html": ["admin.html", "text/html; charset=utf-8"],
+        "/privacy": ["privacy.html", "text/html; charset=utf-8"],
+        "/privacy.html": ["privacy.html", "text/html; charset=utf-8"],
         "/style.css": ["style.css", "text/css; charset=utf-8"],
         "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+        "/admin.js": ["admin.js", "text/javascript; charset=utf-8"],
         "/exchange.js": ["exchange.js", "text/javascript; charset=utf-8"],
         "/visits.js": ["visits.js", "text/javascript; charset=utf-8"],
       };
